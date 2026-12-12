@@ -33,11 +33,14 @@ jobs:
             --library target/release/libteman_angka_core.dylib \
             --language swift --out-dir ../ios/Generated --no-format
           ls -la ../ios/Generated
-          mkdir -p ../ios/Generated/teman_angka_coreFFI
-          [ -f ../ios/Generated/teman_angka_coreFFI.modulemap ] && mv ../ios/Generated/teman_angka_coreFFI.modulemap ../ios/Generated/teman_angka_coreFFI/module.modulemap
-          [ -f ../ios/Generated/teman_angka_coreFFI.h ] && mv ../ios/Generated/teman_angka_coreFFI.h ../ios/Generated/teman_angka_coreFFI/
+          for map in ../ios/Generated/*.modulemap; do
+            base=$(basename "$map" .modulemap)
+            mkdir -p "../ios/Generated/$base"
+            [ -f "../ios/Generated/$base.h" ] && mv "../ios/Generated/$base.h" "../ios/Generated/$base/"
+            mv "$map" "../ios/Generated/$base/module.modulemap"
+          done
           cp target/aarch64-apple-ios/release/libteman_angka_core.a ../ios/Generated/
-          ls -la ../ios/Generated ../ios/Generated/teman_angka_coreFFI
+          find ../ios/Generated -maxdepth 2 -type f
 
       - name: Xcodegen
         run: |
