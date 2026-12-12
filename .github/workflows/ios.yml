@@ -29,26 +29,37 @@ jobs:
       - name: Init iOS project
         run: cargo tauri ios init --ci
 
-      - name: Build app (unsigned, failure tolerated)
+      - name: Show Rust build phase script
         run: |
-          cargo tauri ios build --debug 2>&1 | tail -60 || true
+          python3 - <<'PY'
+          import re, glob
+          p = glob.glob('src-tauri/gen/apple/*.xcodeproj/project.pbxproj')[0]
+          text = open(p).read()
+          for s in re.findall(r'shellScript = "(.*?)";', text, re.S):
+              print(s.replace('\\n', '\n').replace('\\"', '"'))
+          PY
 
-      - name: Fallback xcodebuild
+      - name: Build app unsigned (xcodebuild)
         run: |
-          if ! find src-tauri/gen/apple/build -name '*.app' -print -quit | grep -q .; then
-            cd src-tauri/gen/apple
-            SCHEME=$(xcodebuild -list -project *.xcodeproj -json | jq -r '.project.schemes[0]')
-            export PATH="$PATH:$HOME/.cargo/bin"
-            xcodebuild -project *.xcodeproj -scheme "$SCHEME" -sdk iphoneos \
-              -destination 'generic/platform=iOS' -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -60
-          fi
+          rm -rf src-tauri/gen/apple/build
+          cd src-tauri/gen/apple
+          SCHEME=$(xcodebuild -list -project *.xcodeproj -json | jq -r '.project.schemes[0]')
+          export PATH="$PATH:$HOME/.cargo/bin"
+          set +e
+          xcodebuild -project *.xcodeproj -scheme "$SCHEME" -configuration debug \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > xcodebuild.log 2>&1
+          echo "exit=$?"
+          grep -iE "^.*error:|BUILD FAILED|BUILD SUCCEEDED" xcodebuild.log | head -20
+          tail -30 xcodebuild.log
 
       - name: Package unsigned IPA
         run: |
-          APP=$(find src-tauri/gen/apple/build -name '*.app' -print -quit)
+          APP=$(find src-tauri/gen/apple/build/Build/Products -name '*.app' -print -quit)
           echo "APP=$APP"
           if [ -z "$APP" ]; then echo "Tidak ada .app yang dihasilkan"; exit 1; fi
+          du -sh "$APP"
           rm -rf dist && mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           cd dist && zip -qry TemanAngka-unsigned.ipa Payload && ls -lh
