@@ -14,28 +14,42 @@ struct LoginView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                VStack(spacing: 2) {
-                    Text("Teman Angka").font(.toy(34)).foregroundColor(.white)
-                        .shadow(color: Palette.brandBlueDark.opacity(0.5), radius: 0, x: 0, y: 3)
-                    Text("Belajar berhitung bersama Kiko").font(.toy(14, .heavy)).foregroundColor(.white.opacity(0.95))
+                VStack(spacing: 3) {
+                    Text("Teman Angka")
+                        .font(.toy(34))
+                        .foregroundColor(Palette.brandBlueDark)
+                        .shadow(color: .white.opacity(0.75), radius: 1, x: 0, y: 2)
+                    Text("Belajar berhitung bersama Kiko")
+                        .font(.toy(14, .heavy))
+                        .foregroundColor(Color(hex: 0xB35F00))
                 }
-                .padding(.top, 18)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(Color.white.opacity(0.85))
+                )
+                .padding(.top, 14)
 
                 HStack(alignment: .bottom, spacing: 8) {
                     SpeechBubble(text: "Hai! Aku Kiko 🦉 Siapa yang mau belajar hari ini? Tulis nama panggilan dan PIN rahasiamu ya!")
                     Spacer(minLength: 0)
                 }
 
-                Image("mascot_wave")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 165)
-                    .shadow(color: Palette.shadow, radius: 14, x: 0, y: 10)
+                GeometryReader { geo in
+                    Image("mascot_wave")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geo.size.width, height: min(158, max(96, geo.size.height * 0.34)))
+                        .frame(maxWidth: .infinity)
+                        .shadow(color: Palette.shadow, radius: 14, x: 0, y: 10)
+                }
+                .frame(height: 158)
 
                 ToyCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         fieldLabel("Nama panggilan")
-                        TextField("Contoh: Bintang", text: $name)
+                        TextField("Contoh: Dzikri", text: $name)
                             .font(.toy(17, .bold))
                             .foregroundColor(Palette.textDark)
                             .padding(.horizontal, 14)

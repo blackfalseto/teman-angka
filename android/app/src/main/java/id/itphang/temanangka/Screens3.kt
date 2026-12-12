@@ -61,7 +61,7 @@ fun ResultScreen(vm: AppViewModel) {
                     Image(
                         painter = painterResource(R.drawable.mascot_celebrate),
                         contentDescription = "Kiko gembira",
-                        modifier = Modifier.fillMaxWidth().height(170.dp)
+                        modifier = Modifier.fillMaxWidth().height(150.dp)
                     )
                     Text(
                         when {
@@ -195,9 +195,7 @@ fun HistoryScreen(vm: AppViewModel) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item {
-                Text("Riwayat", color = Color.White, fontFamily = ToyFont, fontWeight = FontWeight.Black, fontSize = 26.sp)
-            }
+            item { ScreenTitle("Riwayat", "Perjalanan belajar ${vm.profile?.name ?: ""}") }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatPill("${vm.history.size}", "Sesi", Modifier.weight(1f), Toy.BorderBlue)
@@ -388,7 +386,7 @@ fun GuideScreen(vm: AppViewModel) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item { Text("Panduan", color = Color.White, fontFamily = ToyFont, fontWeight = FontWeight.Black, fontSize = 26.sp) }
+            item { ScreenTitle("Panduan", "Untuk orang tua dan pendamping") }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(R.drawable.mascot_wave), contentDescription = "Kiko", modifier = Modifier.size(80.dp))

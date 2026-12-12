@@ -692,3 +692,35 @@ enum Equation {
         "\(text(for: question)) = \(question.answer)"
     }
 }
+
+
+// MARK: - Judul layar dengan plat putih (kontras di atas langit)
+
+struct ScreenTitle: View {
+    var title: String
+    var subtitle: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+                .font(.toy(26))
+                .foregroundColor(Palette.brandBlueDark)
+            if let subtitle = subtitle {
+                Text(subtitle)
+                    .font(.toy(12, .semibold))
+                    .foregroundColor(Palette.textMuted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(0.9))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Palette.pastelBorder, lineWidth: 2.5)
+        )
+    }
+}

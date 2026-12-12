@@ -29,9 +29,8 @@ struct HistoryView: View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 12) {
-                    Text("Riwayat").font(.toy(28)).foregroundColor(.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 12)
+                    ScreenTitle(title: "Riwayat", subtitle: "Perjalanan belajar \(app.profile?.name ?? "")")
+                        .padding(.top, 10)
 
                     HStack(spacing: 8) {
                         StatCard(value: "\(app.history.count)", label: "Sesi", tone: .blue)
@@ -295,11 +294,7 @@ struct HistoryDetailView: View {
                     }
                     .padding(.top, 8)
 
-                    VStack(spacing: 1) {
-                        Text(info?.title ?? "Latihan").font(.toy(22)).foregroundColor(.white)
-                        Text("\(Fmt.longDate(record.date)) · \(info?.levels.first { $0.id == record.level }?.title ?? "Latihan")")
-                            .font(.toy(12, .semibold)).foregroundColor(.white.opacity(0.95))
-                    }
+                    ScreenTitle(title: info?.title ?? "Latihan", subtitle: "\(Fmt.longDate(record.date)) · \(info?.levels.first { $0.id == record.level }?.title ?? "Latihan")")
 
                     ToyCard(padding: 14) {
                         HStack(spacing: 8) {
@@ -332,9 +327,8 @@ struct GuideView: View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 12) {
-                    Text("Panduan").font(.toy(28)).foregroundColor(.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 12)
+                    ScreenTitle(title: "Panduan", subtitle: "Untuk orang tua dan pendamping")
+                        .padding(.top, 10)
 
                     HStack(alignment: .center, spacing: 8) {
                         Image("mascot_wave").resizable().scaledToFit().frame(width: 78, height: 78)
