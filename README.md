@@ -11,6 +11,11 @@ TemanAngka by EshanRayyan — latihan berhitung anak (tambah, kurang, kali, bagi
 - Profil per anak (nama panggilan + PIN 6 digit, di-hash SHA-256 ber-salt), riwayat offline di penyimpanan aplikasi.
 - Tanpa iklan, tanpa internet, tanpa akun Google.
 
+## Aset
+- `ui/assets/character.png` — maskot dari gambar anak (latar dihapus).
+- `ui/assets/numbers.png`, `ui/assets/example.png` — kartu bantu 1–10 dan contoh 1 + 2 = 3.
+- Ikon aplikasi dibuat dari maskot yang sama (`src-tauri/icons/`).
+
 ## Struktur
 - `src-tauri/src/lib.rs` — logika inti (soal, petunjuk, solusi, profil, riwayat) + unit test.
 - `src-tauri/src/main.rs` — entry point desktop.

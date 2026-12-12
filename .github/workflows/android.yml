@@ -59,14 +59,18 @@ jobs:
           find src-tauri/gen/android/app/build/outputs -name '*.apk' -print -exec cp {} dist/ \;
           ls -lh dist
 
-      - name: Tanda tangani APK release dengan debug key
+      - name: Tanda tangani APK release
         run: |
           UNSIGNED=$(find src-tauri/gen/android/app/build/outputs -name '*release-unsigned.apk' | head -n 1)
           if [ -n "$UNSIGNED" ]; then
+            keytool -genkeypair -keystore dist/temanangka.keystore -alias temanangka \
+              -storepass temanangka -keypass temanangka -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=TemanAngka, OU=Test, O=blackfalseto, C=ID" >/dev/null 2>&1
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -n 1)
-            keytool -genkeypair -keystore ci-debug.keystore -storepass android -keypass android               -alias temanangka -keyalg RSA -keysize 2048 -validity 10000               -dname "CN=TemanAngka, OU=CI, O=TemanAngka, C=ID" 2>/dev/null
-            "$BT/apksigner" sign --ks ci-debug.keystore --ks-pass pass:android --key-pass pass:android               --ks-key-alias temanangka --out dist/TemanAngka-release-debugkey.apk "$UNSIGNED"
-            "$BT/apksigner" verify --print-certs dist/TemanAngka-release-debugkey.apk | head -3
+            "$BT/apksigner" sign --ks dist/temanangka.keystore --ks-pass pass:temanangka \
+              --key-pass pass:temanangka --ks-key-alias temanangka \
+              --out dist/TemanAngka-release-signed.apk "$UNSIGNED"
+            "$BT/apksigner" verify --print-certs dist/TemanAngka-release-signed.apk | head -3
           else
             echo "APK release unsigned tidak ditemukan, lewati."
           fi
