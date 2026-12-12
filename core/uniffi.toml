@@ -1,0 +1,7 @@
+[bindings.kotlin]
+package_name = "id.itphang.temanangka.core"
+cdylib_name = "teman_angka_core"
+
+[bindings.swift]
+module_name = "TemanAngkaCore"
+cdylib_name = "teman_angka_core"

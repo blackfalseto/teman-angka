@@ -11,41 +11,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
 
-      - name: Unit test logika Rust
-        run: cd src-tauri && cargo test --release
+      - name: Unit test core
+        working-directory: core
+        run: cargo test --release
 
-      - name: Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Init iOS project
-        run: cargo tauri ios init --ci
-
-      - name: Build app unsigned (tauri ios build --no-sign)
+      - name: Build Rust core (host + iOS)
         run: |
-          cargo tauri ios build --no-sign 2>&1 | tail -40
+          cd core
+          cargo build --release
+          cargo build --release --target aarch64-apple-ios
+
+      - name: Generate Swift bindings
+        run: |
+          cd core
+          cargo run --release --features cli --bin uniffi-bindgen -- generate \
+            --library target/release/libteman_angka_core.dylib \
+            --language swift --out-dir ../ios/Generated --no-format
+          ls -la ../ios/Generated
+          mkdir -p ../ios/Generated/teman_angka_coreFFI
+          [ -f ../ios/Generated/teman_angka_coreFFI.modulemap ] && mv ../ios/Generated/teman_angka_coreFFI.modulemap ../ios/Generated/teman_angka_coreFFI/module.modulemap
+          [ -f ../ios/Generated/teman_angka_coreFFI.h ] && mv ../ios/Generated/teman_angka_coreFFI.h ../ios/Generated/teman_angka_coreFFI/
+          cp target/aarch64-apple-ios/release/libteman_angka_core.a ../ios/Generated/
+          ls -la ../ios/Generated ../ios/Generated/teman_angka_coreFFI
+
+      - name: Xcodegen
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          cd ios
+          xcodebuild -project TemanAngka.xcodeproj -scheme TemanAngka -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            2>&1 | tail -40
 
       - name: Package unsigned IPA
         run: |
-          rm -rf dist && mkdir -p dist
-          IPA=$(find src-tauri/gen/apple/build -maxdepth 3 -name '*.ipa' -print -quit)
-          if [ -n "$IPA" ]; then
-            cp "$IPA" dist/TemanAngka-unsigned.ipa
-          else
-            APP=$(find src-tauri/gen/apple/build -name '*.app' -print -quit)
-            echo "APP=$APP"
-            if [ -z "$APP" ]; then echo "Tidak ada .ipa/.app yang dihasilkan"; exit 1; fi
-            mkdir -p dist/Payload && cp -R "$APP" dist/Payload/
-            (cd dist && zip -qry TemanAngka-unsigned.ipa Payload)
-          fi
+          APP=$(find ios/build/Build/Products -name '*.app' -print -quit)
+          echo "APP=$APP"
+          if [ -z "$APP" ]; then echo "Tidak ada .app"; exit 1; fi
+          rm -rf dist && mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry TemanAngka-unsigned.ipa Payload)
           ls -lh dist && unzip -l dist/TemanAngka-unsigned.ipa | head -12
 
       - uses: actions/upload-artifact@v4

@@ -11,14 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android
 
       - name: Java 17
         uses: actions/setup-java@v4
@@ -37,31 +33,42 @@ jobs:
           ndk-version: r27c
           link-to-sdk: true
 
-      - name: Tauri CLI
-        run: npm install -g @tauri-apps/cli@^2
+      - name: Unit test core
+        working-directory: core
+        run: cargo test --release
 
-      - name: cargo-ndk
-        run: cargo install cargo-ndk --locked
+      - name: Build Rust core (arm64)
+        run: |
+          cargo install cargo-ndk --locked
+          cd core
+          cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build --release
 
-      - name: Init Android project
-        run: tauri android init --ci
+      - name: Generate Kotlin bindings
+        run: |
+          cd core
+          cargo build --release
+          cargo run --release --features cli --bin uniffi-bindgen -- generate \
+            --library target/release/libteman_angka_core.so \
+            --language kotlin --out-dir /tmp/kb --no-format
+          find /tmp/kb -name '*.kt' -print
+          mkdir -p ../android/app/src/main/java/id/itphang/temanangka/core
+          find /tmp/kb -name '*.kt' -exec cp {} ../android/app/src/main/java/id/itphang/temanangka/core/ \;
 
-      - name: Build APK (debug, signed with debug key)
-        run: tauri android build --target aarch64 --debug
+      - name: Gradle wrapper
+        working-directory: android
+        run: gradle wrapper --gradle-version 8.10.2
 
-      - name: Build APK release (unsigned)
-        continue-on-error: true
-        run: tauri android build --target aarch64
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --no-daemon
 
-      - name: Collect APKs
+      - name: Collect + sign APKs
         run: |
           mkdir -p dist
-          find src-tauri/gen/android/app/build/outputs -name '*.apk' -print -exec cp {} dist/ \;
-          ls -lh dist
-
-      - name: Tanda tangani APK release
-        run: |
-          UNSIGNED=$(find src-tauri/gen/android/app/build/outputs -name '*release-unsigned.apk' | head -n 1)
+          find android/app/build/outputs -name '*.apk' -print -exec cp {} dist/ \;
+          UNSIGNED=$(find dist -name '*release-unsigned.apk' | head -n 1)
           if [ -n "$UNSIGNED" ]; then
             keytool -genkeypair -keystore dist/temanangka.keystore -alias temanangka \
               -storepass temanangka -keypass temanangka -keyalg RSA -keysize 2048 -validity 10000 \
@@ -71,8 +78,6 @@ jobs:
               --key-pass pass:temanangka --ks-key-alias temanangka \
               --out dist/TemanAngka-release-signed.apk "$UNSIGNED"
             "$BT/apksigner" verify --print-certs dist/TemanAngka-release-signed.apk | head -3
-          else
-            echo "APK release unsigned tidak ditemukan, lewati."
           fi
           ls -lh dist
 

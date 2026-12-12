@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.TemanAngka" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#4FC3F7</item>
+        <item name="android:navigationBarColor">#E1F5FE</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,49 +1,40 @@
-# TemanAngka (Rust)
+# Teman Angka — Native + Rust
 
-TemanAngka by EshanRayyan — latihan berhitung anak (tambah, kurang, kali, bagi sampai 170), dibangun ulang dengan **Rust** (core + runtime) dan Tauri v2 untuk iOS & Android.
+Aplikasi latihan berhitung anak (tambah, kurang, kali, bagi sampai 170) dengan desain **3D glossy toy-like** dan maskot burung hantu **Kiko**.
 
-## Fitur
-- 5 mode latihan: perkalian, penjumlahan, pengurangan, pembagian, campuran.
-- Level bertingkat (simpanan, pinjam, pasangan 10, bekal perkalian silang).
-- Petunjuk & langkah penyelesaian dihitung di Rust.
-- Nilai mandiri 0–100 (benar pada percobaan pertama tanpa petunjuk).
-- Daftar ulang soal yang belum dikuasai.
-- Profil per anak (nama panggilan + PIN 6 digit, di-hash SHA-256 ber-salt), riwayat offline di penyimpanan aplikasi.
-- Tanpa iklan, tanpa internet, tanpa akun Google.
-
-## Aset
-- `ui/assets/character.png` — maskot dari gambar anak (latar dihapus).
-- `ui/assets/numbers.png`, `ui/assets/example.png` — kartu bantu 1–10 dan contoh 1 + 2 = 3.
-- Ikon aplikasi dibuat dari maskot yang sama (`src-tauri/icons/`).
+- **Core: Rust murni** (`core/`) — pembangkit soal, petunjuk, langkah penyelesaian, profil PIN (SHA-256 + salt), skor, dan riwayat. Diekspos ke Swift dan Kotlin lewat **UniFFI**.
+- **iOS: SwiftUI** (`ios/`), tanpa WebView.
+- **Android: Jetpack Compose** (`android/`), tanpa WebView.
+- Tanpa internet, tanpa iklan, tanpa akun. Data tersimpan di direktori aplikasi.
 
 ## Struktur
-- `src-tauri/src/lib.rs` — logika inti (soal, petunjuk, solusi, profil, riwayat) + unit test.
-- `src-tauri/src/main.rs` — entry point desktop.
-- `ui/` — antarmuka (HTML/CSS/JS) yang dipanggil dari WebView, semua logika via `invoke`.
-- `.github/workflows/android.yml` — APK (debug-signed, bisa langsung dipasang) + APK release unsigned.
-- `.github/workflows/ios.yml` — IPA unsigned (untuk uji coba via SideStore/TrollStore/Xcode).
+```
+core/              crate Rust (lib + uniffi-bindgen), unit test
+ios/               TemanAngkaApp, SwiftUI screens, Assets.xcassets, project.yml (xcodegen)
+android/           Gradle + Compose app
+.github/workflows  build APK & IPA unsigned
+```
+
+## Alur layar
+Splash → Login (nama + PIN) → Beranda (4 kategori, misi harian, statistik) → Pilih level → Kuis (papan soal, petunjuk Kiko, keypad) → Hasil (maskot selebrasi, nilai, catatan soal) → Riwayat (grafik + ekspor CSV/JSON) → Panduan.
 
 ## Build
 ```bash
-# Desktop (untuk tes cepat)
-cargo tauri dev
+# core
+cd core && cargo test
 
 # Android
-cargo tauri android init
-cargo tauri android build --target aarch64 --debug
+cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build --release
+cargo run --features cli --bin uniffi-bindgen -- generate --library target/release/libteman_angka_core.so \
+  --language kotlin --out-dir ../android/app/src/main/java --no-format
+cd ../android && ./gradlew assembleDebug
 
 # iOS
-cargo tauri ios init
-# xcodebuild tanpa tanda tangan (lihat .github/workflows/ios.yml)
+cargo build --release --target aarch64-apple-ios
+cargo run --features cli --bin uniffi-bindgen -- generate --library target/release/libteman_angka_core.dylib \
+  --language swift --out-dir ../ios/Generated --no-format
+cd ../ios && xcodegen generate && xcodebuild -scheme TemanAngka -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
 ```
 
-## Cara pasang di iPhone (IPA unsigned)
-IPA unsigned perlu ditandatangani ulang:
-- **SideStore/AltStore**: tanda tangani dengan Apple ID (7 hari perpanjangan).
-- **TrollStore** (jailbreak roothide): pasang langsung.
-- **Xcode**: buka `src-tauri/gen/apple` di macOS dan build dengan Development Team sendiri.
-
-## Uji logika Rust
-```bash
-cd src-tauri && cargo test
-```
+## Desain
+Palet langit `#4FC3F7 → #81D4FA → #E1F5FE`, tombol 3D hijau/oranye/biru/ungu, kartu putih radius 24, font rounded tebal. Aset maskot dan sprite angka ada di `ios/TemanAngka/Assets.xcassets` dan `android/app/src/main/res/drawable`.
