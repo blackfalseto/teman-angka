@@ -36,13 +36,20 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          APP=$(find src-tauri/gen/apple/build/Build/Products -name '*.app' -print -quit)
-          echo "APP=$APP"
-          if [ -z "$APP" ]; then echo "Tidak ada .app yang dihasilkan"; exit 1; fi
-          du -sh "$APP"
-          rm -rf dist && mkdir -p dist/Payload
-          cp -R "$APP" dist/Payload/
-          cd dist && zip -qry TemanAngka-unsigned.ipa Payload && ls -lh
+          mkdir -p dist
+          IPA=$(find src-tauri/gen/apple/build -maxdepth 3 -name '*.ipa' -print -quit)
+          if [ -n "$IPA" ]; then
+            echo "IPA=$IPA"; cp "$IPA" dist/TemanAngka-unsigned.ipa
+          else
+            APP=$(find src-tauri/gen/apple/build src-tauri/gen/apple -maxdepth 6 -name '*.app' -print -quit)
+            echo "APP=$APP"
+            if [ -z "$APP" ]; then echo "Tidak ada .ipa/.app yang dihasilkan"; exit 1; fi
+            rm -rf dist/Payload && mkdir -p dist/Payload
+            cp -R "$APP" dist/Payload/
+            (cd dist && zip -qry TemanAngka-unsigned.ipa Payload)
+          fi
+          ls -lh dist
+          unzip -l dist/TemanAngka-unsigned.ipa | head -5
 
       - uses: actions/upload-artifact@v4
         with:
