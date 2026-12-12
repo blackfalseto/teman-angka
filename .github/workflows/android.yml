@@ -59,6 +59,20 @@ jobs:
           find src-tauri/gen/android/app/build/outputs -name '*.apk' -print -exec cp {} dist/ \;
           ls -lh dist
 
+      - name: Tanda tangani APK release dengan debug key
+        run: |
+          UNSIGNED=$(find src-tauri/gen/android/app/build/outputs -name '*release-unsigned.apk' | head -n 1)
+          if [ -n "$UNSIGNED" ]; then
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -n 1)
+            KS=$(find "$HOME/.android" -name debug.keystore | head -n 1)
+            "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+              --ks-key-alias androiddebugkey --out dist/TemanAngka-release-debugkey.apk "$UNSIGNED"
+            "$BT/apksigner" verify --print-certs dist/TemanAngka-release-debugkey.apk | head -3
+          else
+            echo "APK release unsigned tidak ditemukan, lewati."
+          fi
+          ls -lh dist
+
       - uses: actions/upload-artifact@v4
         with:
           name: teman-angka-android
