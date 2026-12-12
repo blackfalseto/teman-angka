@@ -1,0 +1,53 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Init iOS project
+        run: cargo tauri ios init --ci
+
+      - name: Build unsigned app
+        run: |
+          cd src-tauri/gen/apple
+          ls
+          xcodebuild -project *.xcodeproj -scheme TemanAngka -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP=$(find src-tauri/gen/apple/build/Build/Products -maxdepth 3 -name '*.app' | head -n 1)
+          echo "APP=$APP"
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          cd dist
+          zip -qry TemanAngka-unsigned.ipa Payload
+          ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teman-angka-ios
+          path: dist/TemanAngka-unsigned.ipa
+          if-no-files-found: warn
