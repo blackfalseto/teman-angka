@@ -46,11 +46,12 @@ jobs:
 
       - name: Build unsigned app
         run: |
+          set -o pipefail
           cd ios
           xcodebuild -project TemanAngka.xcodeproj -scheme TemanAngka -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
-            2>&1 | tail -40
+            2>&1 | tee /tmp/xc.log | tail -40
 
       - name: Package unsigned IPA
         run: |
