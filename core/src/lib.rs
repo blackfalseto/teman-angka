@@ -10,6 +10,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+uniffi::setup_scaffolding!();
+
 /* ------------------------------------------------------------------ tipe ---- */
 
 #[derive(uniffi::Record, Clone, Debug, Serialize, Deserialize)]
@@ -760,7 +762,7 @@ mod tests {
     use super::*;
 
     fn item(q: Question, independent: bool) -> HistoryItem {
-        HistoryItem { question: q, solved: true, revealed: false, attempts: 1, used_hint: false, independent, first_answer: Some(q.answer) }
+        HistoryItem { question: q.clone(), solved: true, revealed: false, attempts: 1, used_hint: false, independent, first_answer: Some(q.answer) }
     }
 
     #[test]
