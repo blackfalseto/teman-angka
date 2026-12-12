@@ -36,7 +36,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("teman-angka", Context.MODE_PRIVATE)
     private val dir = File(app.filesDir, "teman-angka").apply { mkdirs() }
 
-    val engine: Engine = Engine(dir.absolutePath)
+    val engine: Engine = Engine(dataDir = dir.absolutePath)
 
     var screen by mutableStateOf<Screen>(Screen.Login)
         private set
