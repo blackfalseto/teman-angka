@@ -312,7 +312,7 @@ struct ResultView: View {
 
                     ToyCard(padding: 16) {
                         VStack(spacing: 8) {
-                            Image("mascot_celebrate").resizable().scaledToFit().frame(height: 170)
+                            Image("mascot_celebrate").resizable().scaledToFit().frame(height: 150)
                             Text(headline(summary.score)).font(.toy(24)).foregroundColor(Color(hex: 0xF57F17))
                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                 Text("\(summary.score)").font(.toy(46)).foregroundColor(Color(hex: 0xF57F17))

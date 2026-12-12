@@ -36,7 +36,7 @@ struct HomeView: View {
 
     private func modeGrid(width: CGFloat, compact: Bool) -> some View {
         let cellWidth = max(120, (width - 44) / 2)
-        let cellHeight = max(112, min(156, cellWidth * 0.88))
+        let cellHeight = max(112, min(150, cellWidth * 0.80))
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             ModeCard(mode: "addition", symbol: "sym_plus", title: "Tambah", subtitle: "Hasil sampai 170", tone: .green, height: cellHeight) { app.route = .levelPicker("addition") }
             ModeCard(mode: "subtraction", symbol: "sym_minus", title: "Kurang", subtitle: "Angka 0–170", tone: .red, height: cellHeight) { app.route = .levelPicker("subtraction") }
