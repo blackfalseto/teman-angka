@@ -80,20 +80,20 @@ pub struct ScoreSummary {
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum AppError {
-    #[error("{message}")]
-    Message { message: String },
+    #[error("{msg}")]
+    Message { msg: String },
 }
 
 impl From<String> for AppError {
-    fn from(message: String) -> Self {
-        AppError::Message { message }
+    fn from(msg: String) -> Self {
+        AppError::Message { msg }
     }
 }
 
 impl From<std::io::Error> for AppError {
     fn from(err: std::io::Error) -> Self {
         AppError::Message {
-            message: format!("Penyimpanan gagal: {err}"),
+            msg: format!("Penyimpanan gagal: {err}"),
         }
     }
 }

@@ -118,7 +118,7 @@ final class AppState: ObservableObject {
     }
 
     func message(for error: Error) -> String {
-        if case let AppError.Message(message) = error { return message }
+        if case let AppError.Message(msg) = error { return msg }
         return "Terjadi kesalahan. Coba lagi."
     }
 
