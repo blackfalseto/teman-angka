@@ -43,14 +43,15 @@ jobs:
       - name: cargo-ndk
         run: cargo install cargo-ndk --locked
 
-      - name: Unit test logika Rust
-        run: cd src-tauri && cargo test --release
-
       - name: Init Android project
         run: tauri android init --ci
 
       - name: Build APK (debug, signed with debug key)
         run: tauri android build --target aarch64 --debug
+
+      - name: Build APK release (unsigned)
+        continue-on-error: true
+        run: tauri android build --target aarch64
 
       - name: Collect APKs
         run: |

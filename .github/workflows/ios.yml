@@ -20,35 +20,41 @@ jobs:
         with:
           targets: aarch64-apple-ios
 
+      - name: Unit test logika Rust
+        run: cd src-tauri && cargo test --release
+
       - name: Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
       - name: Init iOS project
         run: cargo tauri ios init --ci
 
-      - name: Build unsigned app
+      - name: Build app (unsigned, failure tolerated)
         run: |
-          cd src-tauri/gen/apple
-          SCHEME=$(xcodebuild -list -project *.xcodeproj -json | jq -r '.project.schemes[0]')
-          echo "SCHEME=$SCHEME"
-          xcodebuild -project *.xcodeproj -scheme "$SCHEME" -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build
+          cargo tauri ios build --debug 2>&1 | tail -60 || true
+
+      - name: Fallback xcodebuild
+        run: |
+          if ! find src-tauri/gen/apple/build -name '*.app' -print -quit | grep -q .; then
+            cd src-tauri/gen/apple
+            SCHEME=$(xcodebuild -list -project *.xcodeproj -json | jq -r '.project.schemes[0]')
+            export PATH="$PATH:$HOME/.cargo/bin"
+            xcodebuild -project *.xcodeproj -scheme "$SCHEME" -sdk iphoneos \
+              -destination 'generic/platform=iOS' -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -60
+          fi
 
       - name: Package unsigned IPA
         run: |
-          APP=$(find src-tauri/gen/apple/build/Build/Products -maxdepth 3 -name '*.app' | head -n 1)
+          APP=$(find src-tauri/gen/apple/build -name '*.app' -print -quit)
           echo "APP=$APP"
-          mkdir -p dist/Payload
+          if [ -z "$APP" ]; then echo "Tidak ada .app yang dihasilkan"; exit 1; fi
+          rm -rf dist && mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
-          cd dist
-          zip -qry TemanAngka-unsigned.ipa Payload
-          ls -lh
+          cd dist && zip -qry TemanAngka-unsigned.ipa Payload && ls -lh
 
       - uses: actions/upload-artifact@v4
         with:
           name: teman-angka-ios
           path: dist/TemanAngka-unsigned.ipa
-          if-no-files-found: warn
+          if-no-files-found: error
