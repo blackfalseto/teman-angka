@@ -182,7 +182,7 @@ class QuizState(val settings: QuizSettings) {
     fun prepare(vm: AppViewModel) {
         if (questions.isNotEmpty()) return
         questions = runCatching {
-            vm.engine.generate(settings.mode, settings.level, count.toUInt(), settings.table, vm.reviewQuestions())
+            vm.engine.generate(settings.mode, settings.level, settings.count.toUInt(), settings.table, vm.reviewQuestions())
         }.getOrDefault(emptyList())
     }
 
