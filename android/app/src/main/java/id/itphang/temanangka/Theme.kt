@@ -473,7 +473,7 @@ fun questionSymbolRes(kind: String): Int {
         k.contains("persen") || k.contains("percent") -> R.drawable.sym_percent
         k.contains("akar") || k.contains("sqrt") -> R.drawable.sym_sqrt
         k.contains("lebih") || k.contains("banding") -> R.drawable.sym_greater
-        else -> R.drawable.sym_equal
+        else -> R.drawable.sym_equals
     }
 }
 
